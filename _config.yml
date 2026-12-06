@@ -1,0 +1,12 @@
+title: Guía de Estilos JavaScript
+description: Un enfoque altamente razonable para JavaScript. Traducción al español de la guía de Airbnb.
+lang: es
+theme: jekyll-theme-slate
+markdown: kramdown
+kramdown:
+  input: GFM
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: false

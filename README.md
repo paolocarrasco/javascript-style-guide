@@ -313,7 +313,7 @@ Otras Guías de Estilos
 
 ## Arreglos
 
-  - Usa la sintaxis literal para la creación de arreglos
+  - Usa la sintaxis literal para la creación de arreglos. eslint: [`no-array-constructor`](https://eslint.org/docs/rules/no-array-constructor)
 
     ```javascript
     // mal
@@ -323,7 +323,7 @@ Otras Guías de Estilos
     const items = [];
     ```
 
-  - Usa Array#push, en vez de asignación directa, para agregar elementos a un arreglo.
+  - Usa [Array#push](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Array/push), en vez de asignación directa, para agregar elementos a un arreglo.
 
     ```javascript
     const someStack = [];
@@ -335,15 +335,15 @@ Otras Guías de Estilos
     someStack.push('abracadabra');
     ```
 
-  - Usa [spread de arrays](https://developer.mozilla.org/es/docs/Web/JavaScript/Referencia/Operadores/Spread_operator) para copiar arreglos.
+  - Usa spreads de arreglos `...` para copiar arreglos.
 
     ```javascript
+    // mal
     const len = items.length;
     const itemsCopy = [];
     let i;
 
-    // mal
-    for (i = 0; i < len; i++) {
+    for (i = 0; i < len; i += 1) {
       itemsCopy[i] = items[i];
     }
 
@@ -351,14 +351,122 @@ Otras Guías de Estilos
     const itemsCopy = [...items];
     ```
 
-  - Para convertir un objeto ["array-like" (similar a un arreglo)](https://www.inkling.com/read/javascript-definitive-guide-david-flanagan-6th/chapter-7/array-like-objects) a un arreglo, usa Array#from.
+  - Para convertir un objeto iterable a un arreglo, usa spreads `...` en lugar de [`Array.from`](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Array/from).
 
     ```javascript
     const foo = document.querySelectorAll('.foo');
+
+    // bien
     const nodes = Array.from(foo);
+
+    // lo mejor
+    const nodes = [...foo];
+    ```
+
+  - Usa [`Array.from`](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Array/from) para convertir un objeto ["array-like" (similar a un arreglo)](https://www.inkling.com/read/javascript-definitive-guide-david-flanagan-6th/chapter-7/array-like-objects) a un arreglo.
+
+    ```javascript
+    const arrLike = { 0: 'foo', 1: 'bar', 2: 'baz', length: 3 };
+
+    // mal
+    const arr = Array.prototype.slice.call(arrLike);
+
+    // bien
+    const arr = Array.from(arrLike);
+    ```
+
+  - Usa [`Array.from`](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Array/from) en lugar de spread `...` para mapear sobre iterables, porque evita crear un arreglo intermedio.
+
+    ```javascript
+    // mal
+    const baz = [...foo].map(bar);
+
+    // bien
+    const baz = Array.from(foo, bar);
+    ```
+
+  - Usa sentencias `return` en los callbacks de los métodos de arreglos. Está bien omitir el `return` si el cuerpo de la función consiste en una sola sentencia que retorna una expresión sin efectos secundarios, según la regla de retorno implícito de [Notación de Funciones de Flecha](#notación-de-funciones-de-flecha). eslint: [`array-callback-return`](https://eslint.org/docs/rules/array-callback-return)
+
+    ```javascript
+    // bien
+    [1, 2, 3].map((x) => {
+      const y = x + 1;
+      return x * y;
+    });
+
+    // bien
+    [1, 2, 3].map((x) => x + 1);
+
+    // mal - al no retornar un valor, `acc` se vuelve undefined después de la primera iteración
+    [[0, 1], [2, 3], [4, 5]].reduce((acc, item, index) => {
+      const flatten = acc.concat(item);
+    });
+
+    // bien
+    [[0, 1], [2, 3], [4, 5]].reduce((acc, item, index) => {
+      const flatten = acc.concat(item);
+      return flatten;
+    });
+
+    // mal
+    inbox.filter((msg) => {
+      const { subject, author } = msg;
+      if (subject === 'Mockingbird') {
+        return author === 'Harper Lee';
+      } else {
+        return false;
+      }
+    });
+
+    // bien
+    inbox.filter((msg) => {
+      const { subject, author } = msg;
+      if (subject === 'Mockingbird') {
+        return author === 'Harper Lee';
+      }
+
+      return false;
+    });
+    ```
+
+  - Usa saltos de línea después del corchete de apertura y antes del corchete de cierre de un arreglo, si este tiene múltiples líneas.
+
+    ```javascript
+    // mal
+    const arr = [
+      [0, 1], [2, 3], [4, 5],
+    ];
+
+    const objectInArray = [{
+      id: 1,
+    }, {
+      id: 2,
+    }];
+
+    const numberInArray = [
+      1, 2,
+    ];
+
+    // bien
+    const arr = [[0, 1], [2, 3], [4, 5]];
+
+    const objectInArray = [
+      {
+        id: 1,
+      },
+      {
+        id: 2,
+      },
+    ];
+
+    const numberInArray = [
+      1,
+      2,
+    ];
     ```
 
 **[[⬆ regresar a la Tabla de Contenido]](#tabla-de-contenido)**
+
 
 ## Destructuring
 
@@ -900,28 +1008,51 @@ Otras Guías de Estilos
     ```javascript
     // mal
     function Queue(contents = []) {
-      this._queue = [...contents];
+      this.queue = [...contents];
     }
     Queue.prototype.pop = function () {
-      const value = this._queue[0];
-      this._queue.splice(0, 1);
+      const value = this.queue[0];
+      this.queue.splice(0, 1);
       return value;
-    }
+    };
 
     // bien
     class Queue {
       constructor(contents = []) {
-        this._queue = [...contents];
+        this.queue = [...contents];
       }
       pop() {
-        const value = this._queue[0];
-        this._queue.splice(0, 1);
+        const value = this.queue[0];
+        this.queue.splice(0, 1);
         return value;
       }
     }
     ```
 
-  - Métodos pueden retornar `this` para ayudar con el encadenamiento de métodos (*chaining*).
+  - Usa `extends` para la herencia.
+
+    > ¿Por qué? Es una forma incorporada de heredar la funcionalidad del prototipo sin romper `instanceof`.
+
+    ```javascript
+    // mal
+    const inherits = require('inherits');
+    function PeekableQueue(contents) {
+      Queue.apply(this, contents);
+    }
+    inherits(PeekableQueue, Queue);
+    PeekableQueue.prototype.peek = function () {
+      return this.queue[0];
+    };
+
+    // bien
+    class PeekableQueue extends Queue {
+      peek() {
+        return this.queue[0];
+      }
+    }
+    ```
+
+  - Los métodos pueden retornar `this` para ayudar con el encadenamiento de métodos (*chaining*).
 
     ```javascript
     // mal
@@ -957,7 +1088,7 @@ Otras Guías de Estilos
       .setHeight(20);
     ```
 
-  - Está bien escribir un método `toString()` personalizado, solo asegúrate que funcione correctamente y no cause efectos colaterales.
+  - Está bien escribir un método `toString()` personalizado, solo asegúrate de que funcione correctamente y no cause efectos secundarios.
 
     ```javascript
     class Jedi {
@@ -975,7 +1106,90 @@ Otras Guías de Estilos
     }
     ```
 
+  - Las clases tienen un constructor por defecto si no se especifica uno. Una función constructora vacía, o una que solo delega a una clase padre, es innecesaria. eslint: [`no-useless-constructor`](https://eslint.org/docs/rules/no-useless-constructor)
+
+    ```javascript
+    // mal
+    class Jedi {
+      constructor() {}
+
+      getName() {
+        return this.name;
+      }
+    }
+
+    // mal
+    class Rey extends Jedi {
+      constructor(...args) {
+        super(...args);
+      }
+    }
+
+    // bien
+    class Rey extends Jedi {
+      constructor(...args) {
+        super(...args);
+        this.name = 'Rey';
+      }
+    }
+    ```
+
+  - Evita los miembros de clase duplicados. eslint: [`no-dupe-class-members`](https://eslint.org/docs/rules/no-dupe-class-members)
+
+    > ¿Por qué? Las declaraciones duplicadas de miembros de clase prefieren silenciosamente la última; tener duplicados es casi seguramente un error.
+
+    ```javascript
+    // mal
+    class Foo {
+      bar() { return 1; }
+      bar() { return 2; }
+    }
+
+    // bien
+    class Foo {
+      bar() { return 1; }
+    }
+
+    // bien
+    class Foo {
+      bar() { return 2; }
+    }
+    ```
+
+  - Los métodos de clase deben usar `this` o convertirse en métodos estáticos, a menos que una librería o framework externo requiera usar métodos específicos no estáticos. Ser un método de instancia debe indicar que se comporta de forma diferente según las propiedades del receptor. eslint: [`class-methods-use-this`](https://eslint.org/docs/rules/class-methods-use-this)
+
+    ```javascript
+    // mal
+    class Foo {
+      bar() {
+        console.log('bar');
+      }
+    }
+
+    // bien - se usa this
+    class Foo {
+      bar() {
+        console.log(this.bar);
+      }
+    }
+
+    // bien - el constructor está exento
+    class Foo {
+      constructor() {
+        // ...
+      }
+    }
+
+    // bien - no se espera que los métodos estáticos usen this
+    class Foo {
+      static bar() {
+        console.log('bar');
+      }
+    }
+    ```
+
 **[[⬆ regresar a la Tabla de Contenido]](#tabla-de-contenido)**
+
 
 ## Módulos
 

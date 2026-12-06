@@ -3080,19 +3080,19 @@ Otras Guías de Estilos
 
     - A continuación, un conjunto de enlaces hacia los estilos para las nuevas características de ES6:
 
-  1. [Notación Funciones de Flecha](#arrow-functions)
-  1. [Clases](#classes--constructors)
-  1. [Declaración abreviada para objeto](#es6-object-shorthand)
-  1. [Declaración de objeto concisa](#es6-object-concise)
-  1. [Propiedades computadas de objeto](#es6-computed-properties)
-  1. [Plantillas de texto](#es6-template-literals)
+  1. [Notación Funciones de Flecha](#notación-de-funciones-de-flecha)
+  1. [Clases](#clases-y-constructores)
+  1. [Declaración abreviada para objeto](#objetos)
+  1. [Declaración de objeto concisa](#objetos)
+  1. [Propiedades computadas de objeto](#objetos)
+  1. [Plantillas de texto](#cadenas-de-texto)
   1. [Destructuring](#destructuring)
-  1. [Parámetros por defecto](#es6-default-parameters)
-  1. [Rest](#es6-rest)
-  1. [Spreads de arreglos](#es6-array-spreads)
-  1. [Let y Const](#references)
+  1. [Parámetros por defecto](#funciones)
+  1. [Rest](#funciones)
+  1. [Spreads de arreglos](#arreglos)
+  1. [Let y Const](#referencias)
   1. [Iteradores y Generadores](#iteradores-y-generadores)
-  1. [Módulos](#modules)
+  1. [Módulos](#módulos)
 
     - No uses [las propuestas de TC39](https://github.com/tc39/proposals) puesto que aún no han llegado a la tercera etapa.
 

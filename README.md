@@ -34,6 +34,7 @@ Otras Guías de Estilos
   1. [Hoisting](#hoisting)
   1. [Expresiones de comparación e igualdad](#expresiones-de-comparación-e-igualdad)
   1. [Bloques](#bloques)
+  1. [Sentencias de Control](#sentencias-de-control)
   1. [Comentarios](#comentarios)
   1. [Espacios en blanco](#espacios-en-blanco)
   1. [Comas](#comas)
@@ -1263,6 +1264,76 @@ Otras Guías de Estilos
       thing2();
     } else {
       thing3();
+    }
+    ```
+
+**[[⬆ regresar a la Tabla de Contenido]](#tabla-de-contenido)**
+
+
+## Sentencias de Control
+
+  - Si tu sentencia de control (`if`, `while`, etc.) se vuelve demasiado larga o excede la longitud máxima de línea, cada condición (agrupada) puede ponerse en una nueva línea. El operador lógico debe comenzar la línea.
+
+    > ¿Por qué? Poner los operadores al inicio de la línea los mantiene alineados y sigue un patrón similar al encadenamiento de métodos. También mejora la legibilidad, porque facilita seguir visualmente la lógica compleja.
+
+    ```javascript
+    // mal
+    if ((foo === 123 || bar === 'abc') && doesItLookGoodWhenItBecomesThatLong() && isThisReallyHappening()) {
+      thing1();
+    }
+
+    // mal
+    if (foo === 123 &&
+      bar === 'abc') {
+      thing1();
+    }
+
+    // mal
+    if (foo === 123
+      && bar === 'abc') {
+      thing1();
+    }
+
+    // mal
+    if (
+      foo === 123 &&
+      bar === 'abc'
+    ) {
+      thing1();
+    }
+
+    // bien
+    if (
+      foo === 123
+      && bar === 'abc'
+    ) {
+      thing1();
+    }
+
+    // bien
+    if (
+      (foo === 123 || bar === 'abc')
+      && doesItLookGoodWhenItBecomesThatLong()
+      && isThisReallyHappening()
+    ) {
+      thing1();
+    }
+
+    // bien
+    if (foo === 123 && bar === 'abc') {
+      thing1();
+    }
+    ```
+
+  - No uses operadores de selección en lugar de sentencias de control.
+
+    ```javascript
+    // mal
+    !isRunning && startRunning();
+
+    // bien
+    if (!isRunning) {
+      startRunning();
     }
     ```
 

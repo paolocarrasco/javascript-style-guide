@@ -140,7 +140,7 @@ Otras Guías de Estilos
 
 ## Objetos
 
-  - Usa la sintaxis literal para la creación de un objeto.
+  - Usa la sintaxis literal para la creación de un objeto. eslint: [`no-new-object`](https://eslint.org/docs/rules/no-new-object)
 
     ```javascript
     // mal
@@ -150,41 +150,166 @@ Otras Guías de Estilos
     const item = {};
     ```
 
-  - No uses [palabras reservadas](http://es5.github.io/#x7.6.1) para nombres de propiedades. No funciona en IE8 [Más información](https://github.com/airbnb/javascript/issues/61). No hay problema de usarlo en módulos de ES6 y en código de servidor.
+  - Usa nombres de propiedades computadas al crear objetos con nombres de propiedades dinámicos.
+
+    > ¿Por qué? Te permiten definir todas las propiedades de un objeto en un solo lugar.
 
     ```javascript
+
+    function getKey(k) {
+      return `a key named ${k}`;
+    }
+
     // mal
-    const superman = {
-      default: { clark: 'kent' },
-      private: true
+    const obj = {
+      id: 5,
+      name: 'San Francisco',
     };
+    obj[getKey('enabled')] = true;
 
     // bien
-    const superman = {
-      defaults: { clark: 'kent' },
-      hidden: true
+    const obj = {
+      id: 5,
+      name: 'San Francisco',
+      [getKey('enabled')]: true,
     };
     ```
 
-  - Usa sinónimos legibles en lugar de palabras reservadas.
+  - Usa la sintaxis abreviada para los métodos de un objeto. eslint: [`object-shorthand`](https://eslint.org/docs/rules/object-shorthand)
 
     ```javascript
     // mal
-    const superman = {
-      class: 'alien'
-    };
+    const atom = {
+      value: 1,
 
-    // mal
-    const superman = {
-      klass: 'alien'
+      addValue: function (value) {
+        return atom.value + value;
+      },
     };
 
     // bien
-    const superman = {
-      type: 'alien'
+    const atom = {
+      value: 1,
+
+      addValue(value) {
+        return atom.value + value;
+      },
     };
     ```
+
+  - Usa la sintaxis abreviada para el valor de una propiedad. eslint: [`object-shorthand`](https://eslint.org/docs/rules/object-shorthand)
+
+    > ¿Por qué? Es más corta y descriptiva.
+
+    ```javascript
+    const lukeSkywalker = 'Luke Skywalker';
+
+    // mal
+    const obj = {
+      lukeSkywalker: lukeSkywalker,
+    };
+
+    // bien
+    const obj = {
+      lukeSkywalker,
+    };
+    ```
+
+  - Agrupa las propiedades abreviadas al inicio de la declaración de tu objeto.
+
+    > ¿Por qué? Es más fácil saber cuáles propiedades están usando la sintaxis abreviada.
+
+    ```javascript
+    const anakinSkywalker = 'Anakin Skywalker';
+    const lukeSkywalker = 'Luke Skywalker';
+
+    // mal
+    const obj = {
+      episodeOne: 1,
+      twoJediWalkIntoACantina: 2,
+      lukeSkywalker,
+      episodeThree: 3,
+      mayTheFourth: 4,
+      anakinSkywalker,
+    };
+
+    // bien
+    const obj = {
+      lukeSkywalker,
+      anakinSkywalker,
+      episodeOne: 1,
+      twoJediWalkIntoACantina: 2,
+      episodeThree: 3,
+      mayTheFourth: 4,
+    };
+    ```
+
+  - Pon comillas solo a las propiedades cuyo nombre no sea un identificador válido. eslint: [`quote-props`](https://eslint.org/docs/rules/quote-props)
+
+    > ¿Por qué? En general, consideramos que es subjetivamente más fácil de leer. Mejora el resaltado de sintaxis y además es optimizado más fácilmente por muchos motores de JS.
+
+    ```javascript
+    // mal
+    const bad = {
+      'foo': 3,
+      'bar': 4,
+      'data-blah': 5,
+    };
+
+    // bien
+    const good = {
+      foo: 3,
+      bar: 4,
+      'data-blah': 5,
+    };
+    ```
+
+  - No invoques directamente los métodos de `Object.prototype`, como `hasOwnProperty`, `propertyIsEnumerable` e `isPrototypeOf`. eslint: [`no-prototype-builtins`](https://eslint.org/docs/rules/no-prototype-builtins)
+
+    > ¿Por qué? Estos métodos pueden ser sobrescritos por propiedades del objeto en cuestión (considera `{ hasOwnProperty: false }`) o el objeto puede ser un objeto nulo (`Object.create(null)`). En navegadores modernos que soportan ES2022, o con un polyfill como <https://npmjs.com/object.hasown>, también se puede usar `Object.hasOwn` como alternativa a `Object.prototype.hasOwnProperty.call`.
+
+    ```javascript
+    // mal
+    console.log(object.hasOwnProperty(key));
+
+    // bien
+    console.log(Object.prototype.hasOwnProperty.call(object, key));
+
+    // mejor
+    const has = Object.prototype.hasOwnProperty; // guarda la búsqueda una sola vez, en el ámbito del módulo.
+    console.log(has.call(object, key));
+
+    // lo mejor
+    console.log(Object.hasOwn(object, key)); // solo soportado en navegadores que soportan ES2022
+
+    /* o */
+    import has from 'has'; // https://www.npmjs.com/package/has
+    console.log(has(object, key));
+    /* o */
+    console.log(Object.hasOwn(object, key)); // https://www.npmjs.com/package/object.hasown
+    ```
+
+  - Prefiere la sintaxis spread de objetos sobre [`Object.assign`](https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Global_Objects/Object/assign) para hacer copias superficiales de objetos. Usa la sintaxis del parámetro rest de objetos para obtener un nuevo objeto con ciertas propiedades omitidas. eslint: [`prefer-object-spread`](https://eslint.org/docs/rules/prefer-object-spread)
+
+    ```javascript
+    // muy mal
+    const original = { a: 1, b: 2 };
+    const copy = Object.assign(original, { c: 3 }); // esto muta `original` ಠ_ಠ
+    delete copy.a; // esto también
+
+    // mal
+    const original = { a: 1, b: 2 };
+    const copy = Object.assign({}, original, { c: 3 }); // copy => { a: 1, b: 2, c: 3 }
+
+    // bien
+    const original = { a: 1, b: 2 };
+    const copy = { ...original, c: 3 }; // copy => { a: 1, b: 2, c: 3 }
+
+    const { a, ...noA } = copy; // noA => { b: 2, c: 3 }
+    ```
+
 **[[⬆ regresar a la Tabla de Contenido]](#tabla-de-contenido)**
+
 
 ## Arreglos
 
@@ -361,56 +486,271 @@ Otras Guías de Estilos
 
 ## Funciones
 
-  - Usa declaración de función en vez de expresiones de función.
+  - Usa expresiones de función nombradas en lugar de declaraciones de función. eslint: [`func-style`](https://eslint.org/docs/rules/func-style), [`func-names`](https://eslint.org/docs/latest/rules/func-names)
 
-  > ¿Por qué? Las declaraciones de función son nombradas, por lo que son más sencillas de identificar en las pilas de llamadas. Además todo el contenido de una declaración de función es *hoisted*, mientras que solo la referencia de una expresión de función es *hoisted*. Esta regla hace posible que siempre se usen [Arrow Functions](#notación-de-funciones-de-flecha) en vez de las funciones de expresión.
-
-  ```javascript
-   // mal
-   const foo = function () {
-   };
-
-   // bien
-   function foo() {
-   }
-   ```
-
-  - Nunca declares una función en un bloque que no sea de función (if, while, etc). En vez de ello, asigna la función a una variable. Los navegadores te permitirán hacerlo pero todos ellos lo interpretarán de modo diferente, lo que es lamentable.
-
-  > **Nota:** ECMA-262 define un bloque como una lista de sentencias. Una declaración de función no es una sentencia. [Lee la nota de ECMA-262 sobre este inconveniente](http://www.ecma-international.org/publications/files/ECMA-ST/Ecma-262.pdf#page=97).
-
-  ```javascript
-  // mal
-  if (currentUser) {
-    function test() {
-      console.log('Nope.');
-    }
-  }
-
-  // bien
-  let test;
-  if (currentUser) {
-    test = () => {
-      console.log('Yup.');
-    };
-  }
-  ```
-
-  - Nunca nombres a un parámetro como `arguments`, esto tendrá precedencia sobre el objeto `arguments` que es brindado en cada ámbito de función.
+    > ¿Por qué? Las declaraciones de función son *hoisted*, lo que significa que es fácil —demasiado fácil— referenciar la función antes de que sea definida en el archivo. Esto perjudica la legibilidad y la mantenibilidad. Si encuentras que la definición de una función es lo bastante grande o compleja como para interferir con la comprensión del resto del archivo, ¡quizás sea hora de extraerla a su propio módulo! No olvides nombrar explícitamente la expresión, sin importar si el nombre se infiere de la variable que la contiene (lo cual es común en los navegadores modernos o al usar compiladores como Babel). Esto elimina cualquier suposición sobre la pila de llamadas del error. ([Discusión](https://github.com/airbnb/javascript/issues/794))
 
     ```javascript
     // mal
-    function nope(name, options, arguments) {
-      // ...algo...
+    function foo() {
+      // ...
+    }
+
+    // mal
+    const foo = function () {
+      // ...
+    };
+
+    // bien
+    // nombre léxico distinguido de la(s) invocación(es) referenciadas por la variable
+    const short = function longUniqueMoreDescriptiveLexicalFoo() {
+      // ...
+    };
+    ```
+
+  - Envuelve entre paréntesis las expresiones de función invocadas inmediatamente (IIFE). eslint: [`wrap-iife`](https://eslint.org/docs/rules/wrap-iife)
+
+    > ¿Por qué? Una expresión de función invocada inmediatamente es una sola unidad: envolver entre paréntesis tanto la expresión como los paréntesis de su invocación lo expresa con claridad. Ten en cuenta que en un mundo donde hay módulos en todas partes, casi nunca necesitas una IIFE.
+
+    ```javascript
+    // expresión de función invocada inmediatamente (IIFE)
+    (function () {
+      console.log('Welcome to the Internet. Please follow me.');
+    }());
+    ```
+
+  - Nunca declares una función en un bloque que no sea de función (`if`, `while`, etc.). En vez de ello, asigna la función a una variable. Los navegadores te permitirán hacerlo, pero todos ellos lo interpretarán de modo diferente, lo que es lamentable. eslint: [`no-loop-func`](https://eslint.org/docs/rules/no-loop-func)
+
+  - **Nota:** ECMA-262 define un `bloque` como una lista de sentencias. Una declaración de función no es una sentencia.
+
+    ```javascript
+    // mal
+    if (currentUser) {
+      function test() {
+        console.log('Nope.');
+      }
     }
 
     // bien
-    function yup(name, options, args) {
-      // ...algo...
+    let test;
+    if (currentUser) {
+      test = () => {
+        console.log('Yup.');
+      };
     }
     ```
 
+  - Nunca nombres a un parámetro como `arguments`. Esto tendrá precedencia sobre el objeto `arguments` que es brindado en cada ámbito de función.
+
+    ```javascript
+    // mal
+    function foo(name, options, arguments) {
+      // ...
+    }
+
+    // bien
+    function foo(name, options, args) {
+      // ...
+    }
+    ```
+
+  - Nunca uses `arguments`; opta por la sintaxis rest `...` en su lugar. eslint: [`prefer-rest-params`](https://eslint.org/docs/rules/prefer-rest-params)
+
+    > ¿Por qué? `...` es explícito sobre qué argumentos quieres obtener. Además, los argumentos rest son un verdadero arreglo, y no simplemente algo parecido a un arreglo como `arguments`.
+
+    ```javascript
+    // mal
+    function concatenateAll() {
+      const args = Array.prototype.slice.call(arguments);
+      return args.join('');
+    }
+
+    // bien
+    function concatenateAll(...args) {
+      return args.join('');
+    }
+    ```
+
+  - Usa la sintaxis de parámetros por defecto en lugar de mutar los argumentos de la función.
+
+    ```javascript
+    // muy mal
+    function handleThings(opts) {
+      // ¡No! No deberíamos mutar los argumentos de la función.
+      // Doblemente mal: si opts es falsy se le asignará un objeto, lo cual
+      // puede ser lo que quieres, pero puede introducir errores sutiles.
+      opts = opts || {};
+      // ...
+    }
+
+    // aún mal
+    function handleThings(opts) {
+      if (opts === void 0) {
+        opts = {};
+      }
+      // ...
+    }
+
+    // bien
+    function handleThings(opts = {}) {
+      // ...
+    }
+    ```
+
+  - Evita los efectos secundarios con los parámetros por defecto.
+
+    > ¿Por qué? Son confusos de razonar.
+
+    ```javascript
+    let b = 1;
+    // mal
+    function count(a = b++) {
+      console.log(a);
+    }
+    count();  // 1
+    count();  // 2
+    count(3); // 3
+    count();  // 3
+    ```
+
+  - Siempre pon los parámetros por defecto al final. eslint: [`default-param-last`](https://eslint.org/docs/rules/default-param-last)
+
+    ```javascript
+    // mal
+    function handleThings(opts = {}, name) {
+      // ...
+    }
+
+    // bien
+    function handleThings(name, opts = {}) {
+      // ...
+    }
+    ```
+
+  - Nunca uses el constructor `Function` para crear una nueva función. eslint: [`no-new-func`](https://eslint.org/docs/rules/no-new-func)
+
+    > ¿Por qué? Crear una función de esta manera evalúa una cadena de texto de forma similar a `eval()`, lo que abre vulnerabilidades.
+
+    ```javascript
+    // mal
+    const add = new Function('a', 'b', 'return a + b');
+
+    // aún mal
+    const subtract = Function('a', 'b', 'return a - b');
+    ```
+
+  - Espaciado en la firma de una función. eslint: [`space-before-function-paren`](https://eslint.org/docs/rules/space-before-function-paren) [`space-before-blocks`](https://eslint.org/docs/rules/space-before-blocks)
+
+    > ¿Por qué? La consistencia es buena, y no deberías tener que agregar o quitar un espacio al agregar o quitar un nombre.
+
+    ```javascript
+    // mal
+    const f = function(){};
+    const g = function (){};
+    const h = function() {};
+
+    // bien
+    const x = function () {};
+    const y = function a() {};
+    ```
+
+  - Nunca mutes parámetros. eslint: [`no-param-reassign`](https://eslint.org/docs/rules/no-param-reassign)
+
+    > ¿Por qué? Manipular objetos pasados como parámetros puede causar efectos secundarios no deseados en las variables del invocador original.
+
+    ```javascript
+    // mal
+    function f1(obj) {
+      obj.key = 1;
+    }
+
+    // bien
+    function f2(obj) {
+      const key = Object.prototype.hasOwnProperty.call(obj, 'key') ? obj.key : 1;
+    }
+    ```
+
+  - Nunca reasignes parámetros. eslint: [`no-param-reassign`](https://eslint.org/docs/rules/no-param-reassign)
+
+    > ¿Por qué? Reasignar parámetros puede llevar a un comportamiento inesperado, especialmente al acceder al objeto `arguments`. También puede causar problemas de optimización, especialmente en V8.
+
+    ```javascript
+    // mal
+    function f1(a) {
+      a = 1;
+      // ...
+    }
+
+    function f2(a) {
+      if (!a) { a = 1; }
+      // ...
+    }
+
+    // bien
+    function f3(a) {
+      const b = a || 1;
+      // ...
+    }
+
+    function f4(a = 1) {
+      // ...
+    }
+    ```
+
+  - Prefiere el uso de la sintaxis spread `...` para invocar funciones variádicas. eslint: [`prefer-spread`](https://eslint.org/docs/rules/prefer-spread)
+
+    > ¿Por qué? Es más limpio, no necesitas proveer un contexto, y no puedes componer fácilmente `new` con `apply`.
+
+    ```javascript
+    // mal
+    const x = [1, 2, 3, 4, 5];
+    console.log.apply(console, x);
+
+    // bien
+    const x = [1, 2, 3, 4, 5];
+    console.log(...x);
+
+    // mal
+    new (Function.prototype.bind.apply(Date, [null, 2016, 8, 5]));
+
+    // bien
+    new Date(...[2016, 8, 5]);
+    ```
+
+  - Las funciones con firmas o invocaciones de múltiples líneas deben indentarse como cualquier otra lista de múltiples líneas en esta guía: con cada elemento en su propia línea y con una coma al final del último elemento. eslint: [`function-paren-newline`](https://eslint.org/docs/rules/function-paren-newline)
+
+    ```javascript
+    // mal
+    function foo(bar,
+                 baz,
+                 quux) {
+      // ...
+    }
+
+    // bien
+    function foo(
+      bar,
+      baz,
+      quux,
+    ) {
+      // ...
+    }
+
+    // mal
+    console.log(foo,
+      bar,
+      baz);
+
+    // bien
+    console.log(
+      foo,
+      bar,
+      baz,
+    );
+    ```
+
 **[[⬆ regresar a la Tabla de Contenido]](#tabla-de-contenido)**
+
 
 ## Notación de Funciones de Flecha
 
@@ -1126,57 +1466,63 @@ Otras Guías de Estilos
 
 ## Expresiones de comparación e igualdad
 
-  - Usa `===` y `!==` en vez de `==` y `!=` respectivamente.
-  - Las expresiones condicionales son evaluadas usando coerción con el método `ToBoolean` y siempre obedecen a estas reglas sencillas:
+  - Usa `===` y `!==` en vez de `==` y `!=`. eslint: [`eqeqeq`](https://eslint.org/docs/rules/eqeqeq)
 
-    + **Objects** son evaluados como **true** (se considera así al objeto vacío `{}` y arreglos sin contenido `[]`)
-    + **Undefined** es evaluado como **false**
-    + **Null** es evaluado como **false**
-    + **Booleans** son evaluados como **el valor del booleano**
-    + **Numbers** son evaluados como **false** si su valor es **+0**, **-0**, o **NaN**, de otro modo **true**
-    + **Strings** son evaluados como **false** si es una cadena de texto vacía `''`, de otro modo son **true**
+  - Las sentencias condicionales, como `if`, evalúan su expresión usando coerción con el método abstracto `ToBoolean` y siempre obedecen a estas reglas sencillas:
+
+    - **Objects** son evaluados como **true**
+    - **Undefined** es evaluado como **false**
+    - **Null** es evaluado como **false**
+    - **Booleans** son evaluados como **el valor del booleano**
+    - **Numbers** son evaluados como **false** si son **+0, -0, o NaN**, de otro modo **true**
+    - **Strings** son evaluados como **false** si son una cadena de texto vacía `''`, de otro modo **true**
 
     ```javascript
     if ([0] && []) {
       // true
-      // un arreglo es un objeto (incluso uno vacío), los objetos son evaluados como true
+      // un arreglo (incluso uno vacío) es un objeto, los objetos son evaluados como true
     }
     ```
 
-  - Usa atajos.
+  - Usa atajos para los booleanos, pero comparaciones explícitas para cadenas de texto y números.
 
     ```javascript
     // mal
-    if (name !== '') {
-      // ...cosas...
+    if (isValid === true) {
+      // ...
     }
 
     // bien
-    if (name) {
-      // ...cosas...
+    if (isValid) {
+      // ...
     }
 
     // mal
-    if (collection.length > 0) {
-      // ...cosas...
+    if (name) {
+      // ...
     }
 
     // bien
+    if (name !== '') {
+      // ...
+    }
+
+    // mal
     if (collection.length) {
-      // ...cosas...
+      // ...
+    }
+
+    // bien
+    if (collection.length > 0) {
+      // ...
     }
     ```
 
-  - Para más información revisa [Truth Equality and JavaScript](http://javascriptweblog.wordpress.com/2011/02/07/truth-equality-and-javascript/#more-2108) por Angus Croll
+  - Para más información revisa [Truth, Equality, and JavaScript](https://javascriptweblog.wordpress.com/2011/02/07/truth-equality-and-javascript/#more-2108) por Angus Croll.
 
-  - Usa llaves para crear bloques en cláusulas `case` y `default` que contengan
-  declaraciones léxicas (e.g. `let`, `const`, `function` y `class`).
+  - Usa llaves para crear bloques en cláusulas `case` y `default` que contengan declaraciones léxicas (e.g. `let`, `const`, `function` y `class`). eslint: [`no-case-declarations`](https://eslint.org/docs/rules/no-case-declarations)
 
-    > ¿Por qué? La declaración léxica es visible en todo el bloque `switch`
-    pero solo se inicializa al ser asignado, lo que solo ocurre cuando el bloque
-    `case` donde es declarado es alcanzado. Esto causa problemas cuando
-    múltiples bloques `case` intentan definir la misma variable.
-
+    > ¿Por qué? La declaración léxica es visible en todo el bloque `switch`, pero solo se inicializa al ser asignada, lo que solo ocurre cuando se alcanza su `case`. Esto causa problemas cuando múltiples cláusulas `case` intentan definir lo mismo.
 
     ```javascript
     // mal
@@ -1188,7 +1534,9 @@ Otras Guías de Estilos
         const y = 2;
         break;
       case 3:
-        function f() {}
+        function f() {
+          // ...
+        }
         break;
       default:
         class C {}
@@ -1205,7 +1553,9 @@ Otras Guías de Estilos
         break;
       }
       case 3: {
-        function f() {}
+        function f() {
+          // ...
+        }
         break;
       }
       case 4:
@@ -1215,6 +1565,103 @@ Otras Guías de Estilos
         class C {}
       }
     }
+    ```
+
+  - Los operadores ternarios no deben anidarse y generalmente deben ser expresiones de una sola línea. eslint: [`no-nested-ternary`](https://eslint.org/docs/rules/no-nested-ternary)
+
+    ```javascript
+    // mal
+    const foo = maybe1 > maybe2
+      ? 'bar'
+      : value1 > value2 ? 'baz' : null;
+
+    // sepáralo en 2 expresiones ternarias independientes
+    const maybeNull = value1 > value2 ? 'baz' : null;
+
+    // mejor
+    const foo = maybe1 > maybe2
+      ? 'bar'
+      : maybeNull;
+
+    // lo mejor
+    const foo = maybe1 > maybe2 ? 'bar' : maybeNull;
+    ```
+
+  - Evita las sentencias ternarias innecesarias. eslint: [`no-unneeded-ternary`](https://eslint.org/docs/rules/no-unneeded-ternary)
+
+    ```javascript
+    // mal
+    const foo = a ? a : b;
+    const bar = c ? true : false;
+    const baz = c ? false : true;
+    const quux = a != null ? a : b;
+
+    // bien
+    const foo = a || b;
+    const bar = !!c;
+    const baz = !c;
+    const quux = a ?? b;
+    ```
+
+  - Al mezclar operadores, enciérralos entre paréntesis. La única excepción son los operadores aritméticos estándar: `+`, `-` y `**`, ya que su precedencia es ampliamente entendida. Recomendamos encerrar `/` y `*` entre paréntesis porque su precedencia puede ser ambigua cuando se mezclan. eslint: [`no-mixed-operators`](https://eslint.org/docs/rules/no-mixed-operators)
+
+    > ¿Por qué? Esto mejora la legibilidad y aclara la intención del desarrollador.
+
+    ```javascript
+    // mal
+    const foo = a && b < 0 || c > 0 || d + 1 === 0;
+
+    // mal
+    const bar = a ** b - 5 % d;
+
+    // mal
+    // alguien podría confundirse pensando que es (a || b) && c
+    if (a || b && c) {
+      return d;
+    }
+
+    // mal
+    const bar = a + b / c * d;
+
+    // bien
+    const foo = (a && b < 0) || c > 0 || (d + 1 === 0);
+
+    // bien
+    const bar = a ** b - (5 % d);
+
+    // bien
+    if (a || (b && c)) {
+      return d;
+    }
+
+    // bien
+    const bar = a + (b / c) * d;
+    ```
+
+  - El operador de coalescencia nula (`??`) es un operador lógico que devuelve su operando del lado derecho cuando su operando del lado izquierdo es `null` o `undefined`. De lo contrario, devuelve el operando del lado izquierdo.
+
+    > ¿Por qué? Brinda precisión al distinguir `null`/`undefined` de otros valores falsy, mejorando la claridad y la predictibilidad del código.
+
+    ```javascript
+    // mal
+    const value = 0 ?? 'default';
+    // devuelve 0, no 'default'
+
+    // mal
+    const value = '' ?? 'default';
+    // devuelve '', no 'default'
+
+    // bien
+    const value = null ?? 'default';
+    // devuelve 'default'
+
+    // bien
+    const user = {
+      name: 'John',
+      age: null
+    };
+    const age = user.age ?? 18;
+    // devuelve 18
     ```
 
 **[[⬆ regresar a la Tabla de Contenido]](#tabla-de-contenido)**

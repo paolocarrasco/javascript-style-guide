@@ -361,56 +361,271 @@ Otras Guías de Estilos
 
 ## Funciones
 
-  - Usa declaración de función en vez de expresiones de función.
+  - Usa expresiones de función nombradas en lugar de declaraciones de función. eslint: [`func-style`](https://eslint.org/docs/rules/func-style), [`func-names`](https://eslint.org/docs/latest/rules/func-names)
 
-  > ¿Por qué? Las declaraciones de función son nombradas, por lo que son más sencillas de identificar en las pilas de llamadas. Además todo el contenido de una declaración de función es *hoisted*, mientras que solo la referencia de una expresión de función es *hoisted*. Esta regla hace posible que siempre se usen [Arrow Functions](#notación-de-funciones-de-flecha) en vez de las funciones de expresión.
-
-  ```javascript
-   // mal
-   const foo = function () {
-   };
-
-   // bien
-   function foo() {
-   }
-   ```
-
-  - Nunca declares una función en un bloque que no sea de función (if, while, etc). En vez de ello, asigna la función a una variable. Los navegadores te permitirán hacerlo pero todos ellos lo interpretarán de modo diferente, lo que es lamentable.
-
-  > **Nota:** ECMA-262 define un bloque como una lista de sentencias. Una declaración de función no es una sentencia. [Lee la nota de ECMA-262 sobre este inconveniente](http://www.ecma-international.org/publications/files/ECMA-ST/Ecma-262.pdf#page=97).
-
-  ```javascript
-  // mal
-  if (currentUser) {
-    function test() {
-      console.log('Nope.');
-    }
-  }
-
-  // bien
-  let test;
-  if (currentUser) {
-    test = () => {
-      console.log('Yup.');
-    };
-  }
-  ```
-
-  - Nunca nombres a un parámetro como `arguments`, esto tendrá precedencia sobre el objeto `arguments` que es brindado en cada ámbito de función.
+    > ¿Por qué? Las declaraciones de función son *hoisted*, lo que significa que es fácil —demasiado fácil— referenciar la función antes de que sea definida en el archivo. Esto perjudica la legibilidad y la mantenibilidad. Si encuentras que la definición de una función es lo bastante grande o compleja como para interferir con la comprensión del resto del archivo, ¡quizás sea hora de extraerla a su propio módulo! No olvides nombrar explícitamente la expresión, sin importar si el nombre se infiere de la variable que la contiene (lo cual es común en los navegadores modernos o al usar compiladores como Babel). Esto elimina cualquier suposición sobre la pila de llamadas del error. ([Discusión](https://github.com/airbnb/javascript/issues/794))
 
     ```javascript
     // mal
-    function nope(name, options, arguments) {
-      // ...algo...
+    function foo() {
+      // ...
+    }
+
+    // mal
+    const foo = function () {
+      // ...
+    };
+
+    // bien
+    // nombre léxico distinguido de la(s) invocación(es) referenciadas por la variable
+    const short = function longUniqueMoreDescriptiveLexicalFoo() {
+      // ...
+    };
+    ```
+
+  - Envuelve entre paréntesis las expresiones de función invocadas inmediatamente (IIFE). eslint: [`wrap-iife`](https://eslint.org/docs/rules/wrap-iife)
+
+    > ¿Por qué? Una expresión de función invocada inmediatamente es una sola unidad: envolver entre paréntesis tanto la expresión como los paréntesis de su invocación lo expresa con claridad. Ten en cuenta que en un mundo donde hay módulos en todas partes, casi nunca necesitas una IIFE.
+
+    ```javascript
+    // expresión de función invocada inmediatamente (IIFE)
+    (function () {
+      console.log('Welcome to the Internet. Please follow me.');
+    }());
+    ```
+
+  - Nunca declares una función en un bloque que no sea de función (`if`, `while`, etc.). En vez de ello, asigna la función a una variable. Los navegadores te permitirán hacerlo, pero todos ellos lo interpretarán de modo diferente, lo que es lamentable. eslint: [`no-loop-func`](https://eslint.org/docs/rules/no-loop-func)
+
+  - **Nota:** ECMA-262 define un `bloque` como una lista de sentencias. Una declaración de función no es una sentencia.
+
+    ```javascript
+    // mal
+    if (currentUser) {
+      function test() {
+        console.log('Nope.');
+      }
     }
 
     // bien
-    function yup(name, options, args) {
-      // ...algo...
+    let test;
+    if (currentUser) {
+      test = () => {
+        console.log('Yup.');
+      };
     }
     ```
 
+  - Nunca nombres a un parámetro como `arguments`. Esto tendrá precedencia sobre el objeto `arguments` que es brindado en cada ámbito de función.
+
+    ```javascript
+    // mal
+    function foo(name, options, arguments) {
+      // ...
+    }
+
+    // bien
+    function foo(name, options, args) {
+      // ...
+    }
+    ```
+
+  - Nunca uses `arguments`; opta por la sintaxis rest `...` en su lugar. eslint: [`prefer-rest-params`](https://eslint.org/docs/rules/prefer-rest-params)
+
+    > ¿Por qué? `...` es explícito sobre qué argumentos quieres obtener. Además, los argumentos rest son un verdadero arreglo, y no simplemente algo parecido a un arreglo como `arguments`.
+
+    ```javascript
+    // mal
+    function concatenateAll() {
+      const args = Array.prototype.slice.call(arguments);
+      return args.join('');
+    }
+
+    // bien
+    function concatenateAll(...args) {
+      return args.join('');
+    }
+    ```
+
+  - Usa la sintaxis de parámetros por defecto en lugar de mutar los argumentos de la función.
+
+    ```javascript
+    // muy mal
+    function handleThings(opts) {
+      // ¡No! No deberíamos mutar los argumentos de la función.
+      // Doblemente mal: si opts es falsy se le asignará un objeto, lo cual
+      // puede ser lo que quieres, pero puede introducir errores sutiles.
+      opts = opts || {};
+      // ...
+    }
+
+    // aún mal
+    function handleThings(opts) {
+      if (opts === void 0) {
+        opts = {};
+      }
+      // ...
+    }
+
+    // bien
+    function handleThings(opts = {}) {
+      // ...
+    }
+    ```
+
+  - Evita los efectos secundarios con los parámetros por defecto.
+
+    > ¿Por qué? Son confusos de razonar.
+
+    ```javascript
+    let b = 1;
+    // mal
+    function count(a = b++) {
+      console.log(a);
+    }
+    count();  // 1
+    count();  // 2
+    count(3); // 3
+    count();  // 3
+    ```
+
+  - Siempre pon los parámetros por defecto al final. eslint: [`default-param-last`](https://eslint.org/docs/rules/default-param-last)
+
+    ```javascript
+    // mal
+    function handleThings(opts = {}, name) {
+      // ...
+    }
+
+    // bien
+    function handleThings(name, opts = {}) {
+      // ...
+    }
+    ```
+
+  - Nunca uses el constructor `Function` para crear una nueva función. eslint: [`no-new-func`](https://eslint.org/docs/rules/no-new-func)
+
+    > ¿Por qué? Crear una función de esta manera evalúa una cadena de texto de forma similar a `eval()`, lo que abre vulnerabilidades.
+
+    ```javascript
+    // mal
+    const add = new Function('a', 'b', 'return a + b');
+
+    // aún mal
+    const subtract = Function('a', 'b', 'return a - b');
+    ```
+
+  - Espaciado en la firma de una función. eslint: [`space-before-function-paren`](https://eslint.org/docs/rules/space-before-function-paren) [`space-before-blocks`](https://eslint.org/docs/rules/space-before-blocks)
+
+    > ¿Por qué? La consistencia es buena, y no deberías tener que agregar o quitar un espacio al agregar o quitar un nombre.
+
+    ```javascript
+    // mal
+    const f = function(){};
+    const g = function (){};
+    const h = function() {};
+
+    // bien
+    const x = function () {};
+    const y = function a() {};
+    ```
+
+  - Nunca mutes parámetros. eslint: [`no-param-reassign`](https://eslint.org/docs/rules/no-param-reassign)
+
+    > ¿Por qué? Manipular objetos pasados como parámetros puede causar efectos secundarios no deseados en las variables del invocador original.
+
+    ```javascript
+    // mal
+    function f1(obj) {
+      obj.key = 1;
+    }
+
+    // bien
+    function f2(obj) {
+      const key = Object.prototype.hasOwnProperty.call(obj, 'key') ? obj.key : 1;
+    }
+    ```
+
+  - Nunca reasignes parámetros. eslint: [`no-param-reassign`](https://eslint.org/docs/rules/no-param-reassign)
+
+    > ¿Por qué? Reasignar parámetros puede llevar a un comportamiento inesperado, especialmente al acceder al objeto `arguments`. También puede causar problemas de optimización, especialmente en V8.
+
+    ```javascript
+    // mal
+    function f1(a) {
+      a = 1;
+      // ...
+    }
+
+    function f2(a) {
+      if (!a) { a = 1; }
+      // ...
+    }
+
+    // bien
+    function f3(a) {
+      const b = a || 1;
+      // ...
+    }
+
+    function f4(a = 1) {
+      // ...
+    }
+    ```
+
+  - Prefiere el uso de la sintaxis spread `...` para invocar funciones variádicas. eslint: [`prefer-spread`](https://eslint.org/docs/rules/prefer-spread)
+
+    > ¿Por qué? Es más limpio, no necesitas proveer un contexto, y no puedes componer fácilmente `new` con `apply`.
+
+    ```javascript
+    // mal
+    const x = [1, 2, 3, 4, 5];
+    console.log.apply(console, x);
+
+    // bien
+    const x = [1, 2, 3, 4, 5];
+    console.log(...x);
+
+    // mal
+    new (Function.prototype.bind.apply(Date, [null, 2016, 8, 5]));
+
+    // bien
+    new Date(...[2016, 8, 5]);
+    ```
+
+  - Las funciones con firmas o invocaciones de múltiples líneas deben indentarse como cualquier otra lista de múltiples líneas en esta guía: con cada elemento en su propia línea y con una coma al final del último elemento. eslint: [`function-paren-newline`](https://eslint.org/docs/rules/function-paren-newline)
+
+    ```javascript
+    // mal
+    function foo(bar,
+                 baz,
+                 quux) {
+      // ...
+    }
+
+    // bien
+    function foo(
+      bar,
+      baz,
+      quux,
+    ) {
+      // ...
+    }
+
+    // mal
+    console.log(foo,
+      bar,
+      baz);
+
+    // bien
+    console.log(
+      foo,
+      bar,
+      baz,
+    );
+    ```
+
 **[[⬆ regresar a la Tabla de Contenido]](#tabla-de-contenido)**
+
 
 ## Notación de Funciones de Flecha
 

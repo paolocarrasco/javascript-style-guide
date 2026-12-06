@@ -140,7 +140,7 @@ Otras Guías de Estilos
 
 ## Objetos
 
-  - Usa la sintaxis literal para la creación de un objeto.
+  - Usa la sintaxis literal para la creación de un objeto. eslint: [`no-new-object`](https://eslint.org/docs/rules/no-new-object)
 
     ```javascript
     // mal
@@ -150,41 +150,166 @@ Otras Guías de Estilos
     const item = {};
     ```
 
-  - No uses [palabras reservadas](http://es5.github.io/#x7.6.1) para nombres de propiedades. No funciona en IE8 [Más información](https://github.com/airbnb/javascript/issues/61). No hay problema de usarlo en módulos de ES6 y en código de servidor.
+  - Usa nombres de propiedades computadas al crear objetos con nombres de propiedades dinámicos.
+
+    > ¿Por qué? Te permiten definir todas las propiedades de un objeto en un solo lugar.
 
     ```javascript
+
+    function getKey(k) {
+      return `a key named ${k}`;
+    }
+
     // mal
-    const superman = {
-      default: { clark: 'kent' },
-      private: true
+    const obj = {
+      id: 5,
+      name: 'San Francisco',
     };
+    obj[getKey('enabled')] = true;
 
     // bien
-    const superman = {
-      defaults: { clark: 'kent' },
-      hidden: true
+    const obj = {
+      id: 5,
+      name: 'San Francisco',
+      [getKey('enabled')]: true,
     };
     ```
 
-  - Usa sinónimos legibles en lugar de palabras reservadas.
+  - Usa la sintaxis abreviada para los métodos de un objeto. eslint: [`object-shorthand`](https://eslint.org/docs/rules/object-shorthand)
 
     ```javascript
     // mal
-    const superman = {
-      class: 'alien'
-    };
+    const atom = {
+      value: 1,
 
-    // mal
-    const superman = {
-      klass: 'alien'
+      addValue: function (value) {
+        return atom.value + value;
+      },
     };
 
     // bien
-    const superman = {
-      type: 'alien'
+    const atom = {
+      value: 1,
+
+      addValue(value) {
+        return atom.value + value;
+      },
     };
     ```
+
+  - Usa la sintaxis abreviada para el valor de una propiedad. eslint: [`object-shorthand`](https://eslint.org/docs/rules/object-shorthand)
+
+    > ¿Por qué? Es más corta y descriptiva.
+
+    ```javascript
+    const lukeSkywalker = 'Luke Skywalker';
+
+    // mal
+    const obj = {
+      lukeSkywalker: lukeSkywalker,
+    };
+
+    // bien
+    const obj = {
+      lukeSkywalker,
+    };
+    ```
+
+  - Agrupa las propiedades abreviadas al inicio de la declaración de tu objeto.
+
+    > ¿Por qué? Es más fácil saber cuáles propiedades están usando la sintaxis abreviada.
+
+    ```javascript
+    const anakinSkywalker = 'Anakin Skywalker';
+    const lukeSkywalker = 'Luke Skywalker';
+
+    // mal
+    const obj = {
+      episodeOne: 1,
+      twoJediWalkIntoACantina: 2,
+      lukeSkywalker,
+      episodeThree: 3,
+      mayTheFourth: 4,
+      anakinSkywalker,
+    };
+
+    // bien
+    const obj = {
+      lukeSkywalker,
+      anakinSkywalker,
+      episodeOne: 1,
+      twoJediWalkIntoACantina: 2,
+      episodeThree: 3,
+      mayTheFourth: 4,
+    };
+    ```
+
+  - Pon comillas solo a las propiedades cuyo nombre no sea un identificador válido. eslint: [`quote-props`](https://eslint.org/docs/rules/quote-props)
+
+    > ¿Por qué? En general, consideramos que es subjetivamente más fácil de leer. Mejora el resaltado de sintaxis y además es optimizado más fácilmente por muchos motores de JS.
+
+    ```javascript
+    // mal
+    const bad = {
+      'foo': 3,
+      'bar': 4,
+      'data-blah': 5,
+    };
+
+    // bien
+    const good = {
+      foo: 3,
+      bar: 4,
+      'data-blah': 5,
+    };
+    ```
+
+  - No invoques directamente los métodos de `Object.prototype`, como `hasOwnProperty`, `propertyIsEnumerable` e `isPrototypeOf`. eslint: [`no-prototype-builtins`](https://eslint.org/docs/rules/no-prototype-builtins)
+
+    > ¿Por qué? Estos métodos pueden ser sobrescritos por propiedades del objeto en cuestión (considera `{ hasOwnProperty: false }`) o el objeto puede ser un objeto nulo (`Object.create(null)`). En navegadores modernos que soportan ES2022, o con un polyfill como <https://npmjs.com/object.hasown>, también se puede usar `Object.hasOwn` como alternativa a `Object.prototype.hasOwnProperty.call`.
+
+    ```javascript
+    // mal
+    console.log(object.hasOwnProperty(key));
+
+    // bien
+    console.log(Object.prototype.hasOwnProperty.call(object, key));
+
+    // mejor
+    const has = Object.prototype.hasOwnProperty; // guarda la búsqueda una sola vez, en el ámbito del módulo.
+    console.log(has.call(object, key));
+
+    // lo mejor
+    console.log(Object.hasOwn(object, key)); // solo soportado en navegadores que soportan ES2022
+
+    /* o */
+    import has from 'has'; // https://www.npmjs.com/package/has
+    console.log(has(object, key));
+    /* o */
+    console.log(Object.hasOwn(object, key)); // https://www.npmjs.com/package/object.hasown
+    ```
+
+  - Prefiere la sintaxis spread de objetos sobre [`Object.assign`](https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Global_Objects/Object/assign) para hacer copias superficiales de objetos. Usa la sintaxis del parámetro rest de objetos para obtener un nuevo objeto con ciertas propiedades omitidas. eslint: [`prefer-object-spread`](https://eslint.org/docs/rules/prefer-object-spread)
+
+    ```javascript
+    // muy mal
+    const original = { a: 1, b: 2 };
+    const copy = Object.assign(original, { c: 3 }); // esto muta `original` ಠ_ಠ
+    delete copy.a; // esto también
+
+    // mal
+    const original = { a: 1, b: 2 };
+    const copy = Object.assign({}, original, { c: 3 }); // copy => { a: 1, b: 2, c: 3 }
+
+    // bien
+    const original = { a: 1, b: 2 };
+    const copy = { ...original, c: 3 }; // copy => { a: 1, b: 2, c: 3 }
+
+    const { a, ...noA } = copy; // noA => { b: 2, c: 3 }
+    ```
+
 **[[⬆ regresar a la Tabla de Contenido]](#tabla-de-contenido)**
+
 
 ## Arreglos
 

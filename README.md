@@ -1466,57 +1466,63 @@ Otras Guías de Estilos
 
 ## Expresiones de comparación e igualdad
 
-  - Usa `===` y `!==` en vez de `==` y `!=` respectivamente.
-  - Las expresiones condicionales son evaluadas usando coerción con el método `ToBoolean` y siempre obedecen a estas reglas sencillas:
+  - Usa `===` y `!==` en vez de `==` y `!=`. eslint: [`eqeqeq`](https://eslint.org/docs/rules/eqeqeq)
 
-    + **Objects** son evaluados como **true** (se considera así al objeto vacío `{}` y arreglos sin contenido `[]`)
-    + **Undefined** es evaluado como **false**
-    + **Null** es evaluado como **false**
-    + **Booleans** son evaluados como **el valor del booleano**
-    + **Numbers** son evaluados como **false** si su valor es **+0**, **-0**, o **NaN**, de otro modo **true**
-    + **Strings** son evaluados como **false** si es una cadena de texto vacía `''`, de otro modo son **true**
+  - Las sentencias condicionales, como `if`, evalúan su expresión usando coerción con el método abstracto `ToBoolean` y siempre obedecen a estas reglas sencillas:
+
+    - **Objects** son evaluados como **true**
+    - **Undefined** es evaluado como **false**
+    - **Null** es evaluado como **false**
+    - **Booleans** son evaluados como **el valor del booleano**
+    - **Numbers** son evaluados como **false** si son **+0, -0, o NaN**, de otro modo **true**
+    - **Strings** son evaluados como **false** si son una cadena de texto vacía `''`, de otro modo **true**
 
     ```javascript
     if ([0] && []) {
       // true
-      // un arreglo es un objeto (incluso uno vacío), los objetos son evaluados como true
+      // un arreglo (incluso uno vacío) es un objeto, los objetos son evaluados como true
     }
     ```
 
-  - Usa atajos.
+  - Usa atajos para los booleanos, pero comparaciones explícitas para cadenas de texto y números.
 
     ```javascript
     // mal
-    if (name !== '') {
-      // ...cosas...
+    if (isValid === true) {
+      // ...
     }
 
     // bien
-    if (name) {
-      // ...cosas...
+    if (isValid) {
+      // ...
     }
 
     // mal
-    if (collection.length > 0) {
-      // ...cosas...
+    if (name) {
+      // ...
     }
 
     // bien
+    if (name !== '') {
+      // ...
+    }
+
+    // mal
     if (collection.length) {
-      // ...cosas...
+      // ...
+    }
+
+    // bien
+    if (collection.length > 0) {
+      // ...
     }
     ```
 
-  - Para más información revisa [Truth Equality and JavaScript](http://javascriptweblog.wordpress.com/2011/02/07/truth-equality-and-javascript/#more-2108) por Angus Croll
+  - Para más información revisa [Truth, Equality, and JavaScript](https://javascriptweblog.wordpress.com/2011/02/07/truth-equality-and-javascript/#more-2108) por Angus Croll.
 
-  - Usa llaves para crear bloques en cláusulas `case` y `default` que contengan
-  declaraciones léxicas (e.g. `let`, `const`, `function` y `class`).
+  - Usa llaves para crear bloques en cláusulas `case` y `default` que contengan declaraciones léxicas (e.g. `let`, `const`, `function` y `class`). eslint: [`no-case-declarations`](https://eslint.org/docs/rules/no-case-declarations)
 
-    > ¿Por qué? La declaración léxica es visible en todo el bloque `switch`
-    pero solo se inicializa al ser asignado, lo que solo ocurre cuando el bloque
-    `case` donde es declarado es alcanzado. Esto causa problemas cuando
-    múltiples bloques `case` intentan definir la misma variable.
-
+    > ¿Por qué? La declaración léxica es visible en todo el bloque `switch`, pero solo se inicializa al ser asignada, lo que solo ocurre cuando se alcanza su `case`. Esto causa problemas cuando múltiples cláusulas `case` intentan definir lo mismo.
 
     ```javascript
     // mal
@@ -1528,7 +1534,9 @@ Otras Guías de Estilos
         const y = 2;
         break;
       case 3:
-        function f() {}
+        function f() {
+          // ...
+        }
         break;
       default:
         class C {}
@@ -1545,7 +1553,9 @@ Otras Guías de Estilos
         break;
       }
       case 3: {
-        function f() {}
+        function f() {
+          // ...
+        }
         break;
       }
       case 4:
@@ -1555,6 +1565,103 @@ Otras Guías de Estilos
         class C {}
       }
     }
+    ```
+
+  - Los operadores ternarios no deben anidarse y generalmente deben ser expresiones de una sola línea. eslint: [`no-nested-ternary`](https://eslint.org/docs/rules/no-nested-ternary)
+
+    ```javascript
+    // mal
+    const foo = maybe1 > maybe2
+      ? 'bar'
+      : value1 > value2 ? 'baz' : null;
+
+    // sepáralo en 2 expresiones ternarias independientes
+    const maybeNull = value1 > value2 ? 'baz' : null;
+
+    // mejor
+    const foo = maybe1 > maybe2
+      ? 'bar'
+      : maybeNull;
+
+    // lo mejor
+    const foo = maybe1 > maybe2 ? 'bar' : maybeNull;
+    ```
+
+  - Evita las sentencias ternarias innecesarias. eslint: [`no-unneeded-ternary`](https://eslint.org/docs/rules/no-unneeded-ternary)
+
+    ```javascript
+    // mal
+    const foo = a ? a : b;
+    const bar = c ? true : false;
+    const baz = c ? false : true;
+    const quux = a != null ? a : b;
+
+    // bien
+    const foo = a || b;
+    const bar = !!c;
+    const baz = !c;
+    const quux = a ?? b;
+    ```
+
+  - Al mezclar operadores, enciérralos entre paréntesis. La única excepción son los operadores aritméticos estándar: `+`, `-` y `**`, ya que su precedencia es ampliamente entendida. Recomendamos encerrar `/` y `*` entre paréntesis porque su precedencia puede ser ambigua cuando se mezclan. eslint: [`no-mixed-operators`](https://eslint.org/docs/rules/no-mixed-operators)
+
+    > ¿Por qué? Esto mejora la legibilidad y aclara la intención del desarrollador.
+
+    ```javascript
+    // mal
+    const foo = a && b < 0 || c > 0 || d + 1 === 0;
+
+    // mal
+    const bar = a ** b - 5 % d;
+
+    // mal
+    // alguien podría confundirse pensando que es (a || b) && c
+    if (a || b && c) {
+      return d;
+    }
+
+    // mal
+    const bar = a + b / c * d;
+
+    // bien
+    const foo = (a && b < 0) || c > 0 || (d + 1 === 0);
+
+    // bien
+    const bar = a ** b - (5 % d);
+
+    // bien
+    if (a || (b && c)) {
+      return d;
+    }
+
+    // bien
+    const bar = a + (b / c) * d;
+    ```
+
+  - El operador de coalescencia nula (`??`) es un operador lógico que devuelve su operando del lado derecho cuando su operando del lado izquierdo es `null` o `undefined`. De lo contrario, devuelve el operando del lado izquierdo.
+
+    > ¿Por qué? Brinda precisión al distinguir `null`/`undefined` de otros valores falsy, mejorando la claridad y la predictibilidad del código.
+
+    ```javascript
+    // mal
+    const value = 0 ?? 'default';
+    // devuelve 0, no 'default'
+
+    // mal
+    const value = '' ?? 'default';
+    // devuelve '', no 'default'
+
+    // bien
+    const value = null ?? 'default';
+    // devuelve 'default'
+
+    // bien
+    const user = {
+      name: 'John',
+      age: null
+    };
+    const age = user.age ?? 18;
+    // devuelve 18
     ```
 
 **[[⬆ regresar a la Tabla de Contenido]](#tabla-de-contenido)**

@@ -2098,25 +2098,26 @@ Otras Guías de Estilos
 
 ## Espacios en blanco
 
-  - Usa indentaciones blandas (sin TAB)  establecidas en dos espacios.
+  - Usa tabulaciones suaves (carácter de espacio) configuradas a 2 espacios. eslint: [`indent`](https://eslint.org/docs/rules/indent)
 
     ```javascript
     // mal
     function foo() {
-    ∙∙∙∙const name;
+    ∙∙∙∙let name;
     }
 
     // mal
     function bar() {
-    ∙const name;
+    ∙let name;
     }
 
     // bien
     function baz() {
-    ∙∙const name;
+    ∙∙let name;
     }
     ```
-  - Deja un espacio antes de la llave de apertura.
+
+  - Deja 1 espacio antes de la llave de apertura. eslint: [`space-before-blocks`](https://eslint.org/docs/rules/space-before-blocks)
 
     ```javascript
     // mal
@@ -2132,17 +2133,18 @@ Otras Guías de Estilos
     // mal
     dog.set('attr',{
       age: '1 year',
-      breed: 'Bernese Mountain Dog'
+      breed: 'Bernese Mountain Dog',
     });
 
     // bien
     dog.set('attr', {
       age: '1 year',
-      breed: 'Bernese Mountain Dog'
+      breed: 'Bernese Mountain Dog',
     });
     ```
 
-  - Deja un espacio antes del paréntesis de apertura en las sentencias de control (```if```, ```while```, etc.). No dejes espacios antes de la lista de argumentos en las invocaciones y declaraciones de funciones.
+  - Deja 1 espacio antes del paréntesis de apertura en las sentencias de control (`if`, `while`, etc.). No dejes espacios entre la lista de argumentos y el nombre de la función en las invocaciones y declaraciones de funciones. eslint: [`keyword-spacing`](https://eslint.org/docs/rules/keyword-spacing)
+
     ```javascript
     // mal
     if(isJedi) {
@@ -2165,7 +2167,8 @@ Otras Guías de Estilos
     }
     ```
 
-  - Separa a los operadores con espacios.
+  - Separa los operadores con espacios. eslint: [`space-infix-ops`](https://eslint.org/docs/rules/space-infix-ops)
+
     ```javascript
     // mal
     const x=y+5;
@@ -2174,33 +2177,31 @@ Otras Guías de Estilos
     const x = y + 5;
     ```
 
-  - Deja una línea en blanco al final del archivo.
+  - Termina los archivos con un solo carácter de nueva línea. eslint: [`eol-last`](https://eslint.org/docs/rules/eol-last)
 
     ```javascript
     // mal
-    (function(global) {
-      // ...algo...
-    })(this);
+    import { es6 } from './AirbnbStyleGuide';
+      // ...
+    export default es6;
     ```
 
     ```javascript
     // mal
-    (function(global) {
-      // ...algo...
-    })(this);↵
+    import { es6 } from './AirbnbStyleGuide';
+      // ...
+    export default es6;↵
     ↵
-
     ```
 
     ```javascript
     // bien
-    (function(global) {
-      // ...algo...
-    })(this);↵
-
+    import { es6 } from './AirbnbStyleGuide';
+      // ...
+    export default es6;↵
     ```
 
-  - Usa indentación cuando uses métodos largos con 'chaining' (más de dos métodos encadenados). Emplea un punto adelante en cada nueva línea, lo que enfatiza que es un método llamado no una nueva sentencia.
+  - Usa indentación al encadenar métodos largos (más de 2 métodos encadenados). Usa un punto al inicio de la línea, lo que enfatiza que la línea es una invocación de método y no una nueva sentencia. eslint: [`newline-per-chained-call`](https://eslint.org/docs/rules/newline-per-chained-call) [`no-whitespace-before-property`](https://eslint.org/docs/rules/no-whitespace-before-property)
 
     ```javascript
     // mal
@@ -2223,23 +2224,30 @@ Otras Guías de Estilos
         .updateCount();
 
     // mal
-    const leds = stage.selectAll('.led').data(data).enter().append('svg:svg').class('led', true)
-        .attr('width',  (radius + margin) * 2).append('svg:g')
-        .attr('transform', 'translate(' + (radius + margin) + ',' + (radius + margin) + ')')
+    const leds = stage.selectAll('.led').data(data).enter().append('svg:svg').classed('led', true)
+        .attr('width', (radius + margin) * 2).append('svg:g')
+        .attr('transform', `translate(${radius + margin}, ${radius + margin})`)
         .call(tron.led);
 
     // bien
     const leds = stage.selectAll('.led')
         .data(data)
       .enter().append('svg:svg')
-        .class('led', true)
-        .attr('width',  (radius + margin) * 2)
+        .classed('led', true)
+        .attr('width', (radius + margin) * 2)
       .append('svg:g')
-        .attr('transform', 'translate(' + (radius + margin) + ',' + (radius + margin) + ')')
+        .attr('transform', `translate(${radius + margin}, ${radius + margin})`)
         .call(tron.led);
+
+    // bien
+    const leds = stage.selectAll('.led').data(data);
+    const svg = leds.enter().append('svg:svg');
+    svg.classed('led', true).attr('width', (radius + margin) * 2);
+    const g = svg.append('svg:g');
+    g.attr('transform', `translate(${radius + margin}, ${radius + margin})`).call(tron.led);
     ```
 
-  - Deja una línea en blanco luego de los bloques y antes de la siguiente sentencia.
+  - Deja una línea en blanco después de los bloques y antes de la siguiente sentencia.
 
     ```javascript
     // mal
@@ -2260,7 +2268,7 @@ Otras Guías de Estilos
       foo() {
       },
       bar() {
-      }
+      },
     };
     return obj;
 
@@ -2270,7 +2278,7 @@ Otras Guías de Estilos
       },
 
       bar() {
-      }
+      },
     };
 
     return obj;
@@ -2294,6 +2302,272 @@ Otras Guías de Estilos
     ];
 
     return arr;
+    ```
+
+  - No rellenes tus bloques con líneas en blanco. eslint: [`padded-blocks`](https://eslint.org/docs/rules/padded-blocks)
+
+    ```javascript
+    // mal
+    function bar() {
+
+      console.log(foo);
+
+    }
+
+    // mal
+    if (baz) {
+
+      console.log(quux);
+    } else {
+      console.log(foo);
+
+    }
+
+    // mal
+    class Foo {
+
+      constructor(bar) {
+        this.bar = bar;
+      }
+    }
+
+    // bien
+    function bar() {
+      console.log(foo);
+    }
+
+    // bien
+    if (baz) {
+      console.log(quux);
+    } else {
+      console.log(foo);
+    }
+    ```
+
+  - No uses múltiples líneas en blanco para rellenar tu código. eslint: [`no-multiple-empty-lines`](https://eslint.org/docs/rules/no-multiple-empty-lines)
+
+    ```javascript
+    // mal
+    class Person {
+      constructor(fullName, email, birthday) {
+        this.fullName = fullName;
+
+
+        this.email = email;
+
+
+        this.setAge(birthday);
+      }
+
+
+      setAge(birthday) {
+        const today = new Date();
+
+
+        const age = this.getAge(today, birthday);
+
+
+        this.age = age;
+      }
+
+
+      getAge(today, birthday) {
+        // ..
+      }
+    }
+
+    // bien
+    class Person {
+      constructor(fullName, email, birthday) {
+        this.fullName = fullName;
+        this.email = email;
+        this.setAge(birthday);
+      }
+
+      setAge(birthday) {
+        const today = new Date();
+        const age = getAge(today, birthday);
+        this.age = age;
+      }
+
+      getAge(today, birthday) {
+        // ..
+      }
+    }
+    ```
+
+  - No agregues espacios dentro de los paréntesis. eslint: [`space-in-parens`](https://eslint.org/docs/rules/space-in-parens)
+
+    ```javascript
+    // mal
+    function bar( foo ) {
+      return foo;
+    }
+
+    // bien
+    function bar(foo) {
+      return foo;
+    }
+
+    // mal
+    if ( foo ) {
+      console.log(foo);
+    }
+
+    // bien
+    if (foo) {
+      console.log(foo);
+    }
+    ```
+
+  - No agregues espacios dentro de los corchetes. eslint: [`array-bracket-spacing`](https://eslint.org/docs/rules/array-bracket-spacing)
+
+    ```javascript
+    // mal
+    const foo = [ 1, 2, 3 ];
+    console.log(foo[ 0 ]);
+
+    // bien
+    const foo = [1, 2, 3];
+    console.log(foo[0]);
+    ```
+
+  - Agrega espacios dentro de las llaves. eslint: [`object-curly-spacing`](https://eslint.org/docs/rules/object-curly-spacing)
+
+    ```javascript
+    // mal
+    const foo = {clark: 'kent'};
+
+    // bien
+    const foo = { clark: 'kent' };
+    ```
+
+  - Evita tener líneas de código de más de 100 caracteres (incluyendo espacios en blanco). Nota: según lo indicado en [Cadenas de Texto](#cadenas-de-texto), las cadenas de texto largas están exentas de esta regla y no deben dividirse. eslint: [`max-len`](https://eslint.org/docs/rules/max-len)
+
+    > ¿Por qué? Esto garantiza la legibilidad y la mantenibilidad.
+
+    ```javascript
+    // mal
+    const foo = jsonData && jsonData.foo && jsonData.foo.bar && jsonData.foo.bar.baz && jsonData.foo.bar.baz.quux && jsonData.foo.bar.baz.quux.xyzzy;
+
+    // mal
+    $.ajax({ method: 'POST', url: 'https://airbnb.com/', data: { name: 'John' } }).done(() => console.log('Congratulations!')).fail(() => console.log('You have failed this city.'));
+
+    // bien
+    const foo = jsonData
+      && jsonData.foo
+      && jsonData.foo.bar
+      && jsonData.foo.bar.baz
+      && jsonData.foo.bar.baz.quux
+      && jsonData.foo.bar.baz.quux.xyzzy;
+
+    // mejor
+    const foo = jsonData
+      ?.foo
+      ?.bar
+      ?.baz
+      ?.quux
+      ?.xyzzy;
+
+    // bien
+    $.ajax({
+      method: 'POST',
+      url: 'https://airbnb.com/',
+      data: { name: 'John' },
+    })
+      .done(() => console.log('Congratulations!'))
+      .fail(() => console.log('You have failed this city.'));
+    ```
+
+  - Exige un espaciado consistente dentro de un token de apertura de bloque y el siguiente token en la misma línea. Esta regla también exige un espaciado consistente dentro de un token de cierre de bloque y el token anterior en la misma línea. eslint: [`block-spacing`](https://eslint.org/docs/rules/block-spacing)
+
+    ```javascript
+    // mal
+    function foo() {return true;}
+    if (foo) { bar = 0;}
+
+    // bien
+    function foo() { return true; }
+    if (foo) { bar = 0; }
+    ```
+
+  - Evita los espacios antes de las comas y exige un espacio después de ellas. eslint: [`comma-spacing`](https://eslint.org/docs/rules/comma-spacing)
+
+    ```javascript
+    // mal
+    const foo = 1,bar = 2;
+    const arr = [1 , 2];
+
+    // bien
+    const foo = 1, bar = 2;
+    const arr = [1, 2];
+    ```
+
+  - Exige espaciado dentro de los corchetes de propiedades computadas. eslint: [`computed-property-spacing`](https://eslint.org/docs/rules/computed-property-spacing)
+
+    ```javascript
+    // mal
+    obj[foo ]
+    obj[ 'foo']
+    const x = {[ b ]: a}
+    obj[foo[ bar ]]
+
+    // bien
+    obj[foo]
+    obj['foo']
+    const x = { [b]: a }
+    obj[foo[bar]]
+    ```
+
+  - Evita los espacios entre las funciones y sus invocaciones. eslint: [`func-call-spacing`](https://eslint.org/docs/rules/func-call-spacing)
+
+    ```javascript
+    // mal
+    func ();
+
+    func
+    ();
+
+    // bien
+    func();
+    ```
+
+  - Exige espaciado entre las claves y los valores en las propiedades de objetos literales. eslint: [`key-spacing`](https://eslint.org/docs/rules/key-spacing)
+
+    ```javascript
+    // mal
+    const obj = { foo : 42 };
+    const obj2 = { foo:42 };
+
+    // bien
+    const obj = { foo: 42 };
+    ```
+
+  - Evita los espacios al final de las líneas. eslint: [`no-trailing-spaces`](https://eslint.org/docs/rules/no-trailing-spaces)
+
+  - Evita las líneas vacías múltiples, permite solo una nueva línea al final de los archivos y evita una nueva línea al inicio de los archivos. eslint: [`no-multiple-empty-lines`](https://eslint.org/docs/rules/no-multiple-empty-lines)
+
+    ```javascript
+    // mal - múltiples líneas vacías
+    const x = 1;
+
+
+    const y = 2;
+
+    // mal - 2 o más nuevas líneas al final del archivo
+    const x = 1;
+    const y = 2;
+
+
+    // mal - 1 o más nuevas líneas al inicio del archivo
+
+    const x = 1;
+    const y = 2;
+
+    // bien
+    const x = 1;
+    const y = 2;
+
     ```
 
 **[[⬆ regresar a la Tabla de Contenido]](#tabla-de-contenido)**

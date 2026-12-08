@@ -313,7 +313,7 @@ Otras Guías de Estilos
 
 ## Arreglos
 
-  - Usa la sintaxis literal para la creación de arreglos
+  - Usa la sintaxis literal para la creación de arreglos. eslint: [`no-array-constructor`](https://eslint.org/docs/rules/no-array-constructor)
 
     ```javascript
     // mal
@@ -323,7 +323,7 @@ Otras Guías de Estilos
     const items = [];
     ```
 
-  - Usa Array#push, en vez de asignación directa, para agregar elementos a un arreglo.
+  - Usa [Array#push](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Array/push), en vez de asignación directa, para agregar elementos a un arreglo.
 
     ```javascript
     const someStack = [];
@@ -335,15 +335,15 @@ Otras Guías de Estilos
     someStack.push('abracadabra');
     ```
 
-  - Usa [spread de arrays](https://developer.mozilla.org/es/docs/Web/JavaScript/Referencia/Operadores/Spread_operator) para copiar arreglos.
+  - Usa spreads de arreglos `...` para copiar arreglos.
 
     ```javascript
+    // mal
     const len = items.length;
     const itemsCopy = [];
     let i;
 
-    // mal
-    for (i = 0; i < len; i++) {
+    for (i = 0; i < len; i += 1) {
       itemsCopy[i] = items[i];
     }
 
@@ -351,14 +351,122 @@ Otras Guías de Estilos
     const itemsCopy = [...items];
     ```
 
-  - Para convertir un objeto ["array-like" (similar a un arreglo)](https://www.inkling.com/read/javascript-definitive-guide-david-flanagan-6th/chapter-7/array-like-objects) a un arreglo, usa Array#from.
+  - Para convertir un objeto iterable a un arreglo, usa spreads `...` en lugar de [`Array.from`](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Array/from).
 
     ```javascript
     const foo = document.querySelectorAll('.foo');
+
+    // bien
     const nodes = Array.from(foo);
+
+    // lo mejor
+    const nodes = [...foo];
+    ```
+
+  - Usa [`Array.from`](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Array/from) para convertir un objeto ["array-like" (similar a un arreglo)](https://www.inkling.com/read/javascript-definitive-guide-david-flanagan-6th/chapter-7/array-like-objects) a un arreglo.
+
+    ```javascript
+    const arrLike = { 0: 'foo', 1: 'bar', 2: 'baz', length: 3 };
+
+    // mal
+    const arr = Array.prototype.slice.call(arrLike);
+
+    // bien
+    const arr = Array.from(arrLike);
+    ```
+
+  - Usa [`Array.from`](https://developer.mozilla.org/es/docs/Web/JavaScript/Reference/Global_Objects/Array/from) en lugar de spread `...` para mapear sobre iterables, porque evita crear un arreglo intermedio.
+
+    ```javascript
+    // mal
+    const baz = [...foo].map(bar);
+
+    // bien
+    const baz = Array.from(foo, bar);
+    ```
+
+  - Usa sentencias `return` en los callbacks de los métodos de arreglos. Está bien omitir el `return` si el cuerpo de la función consiste en una sola sentencia que retorna una expresión sin efectos secundarios, según la regla de retorno implícito de [Notación de Funciones de Flecha](#notación-de-funciones-de-flecha). eslint: [`array-callback-return`](https://eslint.org/docs/rules/array-callback-return)
+
+    ```javascript
+    // bien
+    [1, 2, 3].map((x) => {
+      const y = x + 1;
+      return x * y;
+    });
+
+    // bien
+    [1, 2, 3].map((x) => x + 1);
+
+    // mal - al no retornar un valor, `acc` se vuelve undefined después de la primera iteración
+    [[0, 1], [2, 3], [4, 5]].reduce((acc, item, index) => {
+      const flatten = acc.concat(item);
+    });
+
+    // bien
+    [[0, 1], [2, 3], [4, 5]].reduce((acc, item, index) => {
+      const flatten = acc.concat(item);
+      return flatten;
+    });
+
+    // mal
+    inbox.filter((msg) => {
+      const { subject, author } = msg;
+      if (subject === 'Mockingbird') {
+        return author === 'Harper Lee';
+      } else {
+        return false;
+      }
+    });
+
+    // bien
+    inbox.filter((msg) => {
+      const { subject, author } = msg;
+      if (subject === 'Mockingbird') {
+        return author === 'Harper Lee';
+      }
+
+      return false;
+    });
+    ```
+
+  - Usa saltos de línea después del corchete de apertura y antes del corchete de cierre de un arreglo, si este tiene múltiples líneas.
+
+    ```javascript
+    // mal
+    const arr = [
+      [0, 1], [2, 3], [4, 5],
+    ];
+
+    const objectInArray = [{
+      id: 1,
+    }, {
+      id: 2,
+    }];
+
+    const numberInArray = [
+      1, 2,
+    ];
+
+    // bien
+    const arr = [[0, 1], [2, 3], [4, 5]];
+
+    const objectInArray = [
+      {
+        id: 1,
+      },
+      {
+        id: 2,
+      },
+    ];
+
+    const numberInArray = [
+      1,
+      2,
+    ];
     ```
 
 **[[⬆ regresar a la Tabla de Contenido]](#tabla-de-contenido)**
+
 
 ## Destructuring
 
@@ -900,28 +1008,51 @@ Otras Guías de Estilos
     ```javascript
     // mal
     function Queue(contents = []) {
-      this._queue = [...contents];
+      this.queue = [...contents];
     }
     Queue.prototype.pop = function () {
-      const value = this._queue[0];
-      this._queue.splice(0, 1);
+      const value = this.queue[0];
+      this.queue.splice(0, 1);
       return value;
-    }
+    };
 
     // bien
     class Queue {
       constructor(contents = []) {
-        this._queue = [...contents];
+        this.queue = [...contents];
       }
       pop() {
-        const value = this._queue[0];
-        this._queue.splice(0, 1);
+        const value = this.queue[0];
+        this.queue.splice(0, 1);
         return value;
       }
     }
     ```
 
-  - Métodos pueden retornar `this` para ayudar con el encadenamiento de métodos (*chaining*).
+  - Usa `extends` para la herencia.
+
+    > ¿Por qué? Es una forma incorporada de heredar la funcionalidad del prototipo sin romper `instanceof`.
+
+    ```javascript
+    // mal
+    const inherits = require('inherits');
+    function PeekableQueue(contents) {
+      Queue.apply(this, contents);
+    }
+    inherits(PeekableQueue, Queue);
+    PeekableQueue.prototype.peek = function () {
+      return this.queue[0];
+    };
+
+    // bien
+    class PeekableQueue extends Queue {
+      peek() {
+        return this.queue[0];
+      }
+    }
+    ```
+
+  - Los métodos pueden retornar `this` para ayudar con el encadenamiento de métodos (*chaining*).
 
     ```javascript
     // mal
@@ -957,7 +1088,7 @@ Otras Guías de Estilos
       .setHeight(20);
     ```
 
-  - Está bien escribir un método `toString()` personalizado, solo asegúrate que funcione correctamente y no cause efectos colaterales.
+  - Está bien escribir un método `toString()` personalizado, solo asegúrate de que funcione correctamente y no cause efectos secundarios.
 
     ```javascript
     class Jedi {
@@ -975,7 +1106,90 @@ Otras Guías de Estilos
     }
     ```
 
+  - Las clases tienen un constructor por defecto si no se especifica uno. Una función constructora vacía, o una que solo delega a una clase padre, es innecesaria. eslint: [`no-useless-constructor`](https://eslint.org/docs/rules/no-useless-constructor)
+
+    ```javascript
+    // mal
+    class Jedi {
+      constructor() {}
+
+      getName() {
+        return this.name;
+      }
+    }
+
+    // mal
+    class Rey extends Jedi {
+      constructor(...args) {
+        super(...args);
+      }
+    }
+
+    // bien
+    class Rey extends Jedi {
+      constructor(...args) {
+        super(...args);
+        this.name = 'Rey';
+      }
+    }
+    ```
+
+  - Evita los miembros de clase duplicados. eslint: [`no-dupe-class-members`](https://eslint.org/docs/rules/no-dupe-class-members)
+
+    > ¿Por qué? Las declaraciones duplicadas de miembros de clase prefieren silenciosamente la última; tener duplicados es casi seguramente un error.
+
+    ```javascript
+    // mal
+    class Foo {
+      bar() { return 1; }
+      bar() { return 2; }
+    }
+
+    // bien
+    class Foo {
+      bar() { return 1; }
+    }
+
+    // bien
+    class Foo {
+      bar() { return 2; }
+    }
+    ```
+
+  - Los métodos de clase deben usar `this` o convertirse en métodos estáticos, a menos que una librería o framework externo requiera usar métodos específicos no estáticos. Ser un método de instancia debe indicar que se comporta de forma diferente según las propiedades del receptor. eslint: [`class-methods-use-this`](https://eslint.org/docs/rules/class-methods-use-this)
+
+    ```javascript
+    // mal
+    class Foo {
+      bar() {
+        console.log('bar');
+      }
+    }
+
+    // bien - se usa this
+    class Foo {
+      bar() {
+        console.log(this.bar);
+      }
+    }
+
+    // bien - el constructor está exento
+    class Foo {
+      constructor() {
+        // ...
+      }
+    }
+
+    // bien - no se espera que los métodos estáticos usen this
+    class Foo {
+      static bar() {
+        console.log('bar');
+      }
+    }
+    ```
+
 **[[⬆ regresar a la Tabla de Contenido]](#tabla-de-contenido)**
+
 
 ## Módulos
 
@@ -1884,25 +2098,26 @@ Otras Guías de Estilos
 
 ## Espacios en blanco
 
-  - Usa indentaciones blandas (sin TAB)  establecidas en dos espacios.
+  - Usa tabulaciones suaves (carácter de espacio) configuradas a 2 espacios. eslint: [`indent`](https://eslint.org/docs/rules/indent)
 
     ```javascript
     // mal
     function foo() {
-    ∙∙∙∙const name;
+    ∙∙∙∙let name;
     }
 
     // mal
     function bar() {
-    ∙const name;
+    ∙let name;
     }
 
     // bien
     function baz() {
-    ∙∙const name;
+    ∙∙let name;
     }
     ```
-  - Deja un espacio antes de la llave de apertura.
+
+  - Deja 1 espacio antes de la llave de apertura. eslint: [`space-before-blocks`](https://eslint.org/docs/rules/space-before-blocks)
 
     ```javascript
     // mal
@@ -1918,17 +2133,18 @@ Otras Guías de Estilos
     // mal
     dog.set('attr',{
       age: '1 year',
-      breed: 'Bernese Mountain Dog'
+      breed: 'Bernese Mountain Dog',
     });
 
     // bien
     dog.set('attr', {
       age: '1 year',
-      breed: 'Bernese Mountain Dog'
+      breed: 'Bernese Mountain Dog',
     });
     ```
 
-  - Deja un espacio antes del paréntesis de apertura en las sentencias de control (```if```, ```while```, etc.). No dejes espacios antes de la lista de argumentos en las invocaciones y declaraciones de funciones.
+  - Deja 1 espacio antes del paréntesis de apertura en las sentencias de control (`if`, `while`, etc.). No dejes espacios entre la lista de argumentos y el nombre de la función en las invocaciones y declaraciones de funciones. eslint: [`keyword-spacing`](https://eslint.org/docs/rules/keyword-spacing)
+
     ```javascript
     // mal
     if(isJedi) {
@@ -1951,7 +2167,8 @@ Otras Guías de Estilos
     }
     ```
 
-  - Separa a los operadores con espacios.
+  - Separa los operadores con espacios. eslint: [`space-infix-ops`](https://eslint.org/docs/rules/space-infix-ops)
+
     ```javascript
     // mal
     const x=y+5;
@@ -1960,33 +2177,31 @@ Otras Guías de Estilos
     const x = y + 5;
     ```
 
-  - Deja una línea en blanco al final del archivo.
+  - Termina los archivos con un solo carácter de nueva línea. eslint: [`eol-last`](https://eslint.org/docs/rules/eol-last)
 
     ```javascript
     // mal
-    (function(global) {
-      // ...algo...
-    })(this);
+    import { es6 } from './AirbnbStyleGuide';
+      // ...
+    export default es6;
     ```
 
     ```javascript
     // mal
-    (function(global) {
-      // ...algo...
-    })(this);↵
+    import { es6 } from './AirbnbStyleGuide';
+      // ...
+    export default es6;↵
     ↵
-
     ```
 
     ```javascript
     // bien
-    (function(global) {
-      // ...algo...
-    })(this);↵
-
+    import { es6 } from './AirbnbStyleGuide';
+      // ...
+    export default es6;↵
     ```
 
-  - Usa indentación cuando uses métodos largos con 'chaining' (más de dos métodos encadenados). Emplea un punto adelante en cada nueva línea, lo que enfatiza que es un método llamado no una nueva sentencia.
+  - Usa indentación al encadenar métodos largos (más de 2 métodos encadenados). Usa un punto al inicio de la línea, lo que enfatiza que la línea es una invocación de método y no una nueva sentencia. eslint: [`newline-per-chained-call`](https://eslint.org/docs/rules/newline-per-chained-call) [`no-whitespace-before-property`](https://eslint.org/docs/rules/no-whitespace-before-property)
 
     ```javascript
     // mal
@@ -2009,23 +2224,30 @@ Otras Guías de Estilos
         .updateCount();
 
     // mal
-    const leds = stage.selectAll('.led').data(data).enter().append('svg:svg').class('led', true)
-        .attr('width',  (radius + margin) * 2).append('svg:g')
-        .attr('transform', 'translate(' + (radius + margin) + ',' + (radius + margin) + ')')
+    const leds = stage.selectAll('.led').data(data).enter().append('svg:svg').classed('led', true)
+        .attr('width', (radius + margin) * 2).append('svg:g')
+        .attr('transform', `translate(${radius + margin}, ${radius + margin})`)
         .call(tron.led);
 
     // bien
     const leds = stage.selectAll('.led')
         .data(data)
       .enter().append('svg:svg')
-        .class('led', true)
-        .attr('width',  (radius + margin) * 2)
+        .classed('led', true)
+        .attr('width', (radius + margin) * 2)
       .append('svg:g')
-        .attr('transform', 'translate(' + (radius + margin) + ',' + (radius + margin) + ')')
+        .attr('transform', `translate(${radius + margin}, ${radius + margin})`)
         .call(tron.led);
+
+    // bien
+    const leds = stage.selectAll('.led').data(data);
+    const svg = leds.enter().append('svg:svg');
+    svg.classed('led', true).attr('width', (radius + margin) * 2);
+    const g = svg.append('svg:g');
+    g.attr('transform', `translate(${radius + margin}, ${radius + margin})`).call(tron.led);
     ```
 
-  - Deja una línea en blanco luego de los bloques y antes de la siguiente sentencia.
+  - Deja una línea en blanco después de los bloques y antes de la siguiente sentencia.
 
     ```javascript
     // mal
@@ -2046,7 +2268,7 @@ Otras Guías de Estilos
       foo() {
       },
       bar() {
-      }
+      },
     };
     return obj;
 
@@ -2056,7 +2278,7 @@ Otras Guías de Estilos
       },
 
       bar() {
-      }
+      },
     };
 
     return obj;
@@ -2080,6 +2302,272 @@ Otras Guías de Estilos
     ];
 
     return arr;
+    ```
+
+  - No rellenes tus bloques con líneas en blanco. eslint: [`padded-blocks`](https://eslint.org/docs/rules/padded-blocks)
+
+    ```javascript
+    // mal
+    function bar() {
+
+      console.log(foo);
+
+    }
+
+    // mal
+    if (baz) {
+
+      console.log(quux);
+    } else {
+      console.log(foo);
+
+    }
+
+    // mal
+    class Foo {
+
+      constructor(bar) {
+        this.bar = bar;
+      }
+    }
+
+    // bien
+    function bar() {
+      console.log(foo);
+    }
+
+    // bien
+    if (baz) {
+      console.log(quux);
+    } else {
+      console.log(foo);
+    }
+    ```
+
+  - No uses múltiples líneas en blanco para rellenar tu código. eslint: [`no-multiple-empty-lines`](https://eslint.org/docs/rules/no-multiple-empty-lines)
+
+    ```javascript
+    // mal
+    class Person {
+      constructor(fullName, email, birthday) {
+        this.fullName = fullName;
+
+
+        this.email = email;
+
+
+        this.setAge(birthday);
+      }
+
+
+      setAge(birthday) {
+        const today = new Date();
+
+
+        const age = this.getAge(today, birthday);
+
+
+        this.age = age;
+      }
+
+
+      getAge(today, birthday) {
+        // ..
+      }
+    }
+
+    // bien
+    class Person {
+      constructor(fullName, email, birthday) {
+        this.fullName = fullName;
+        this.email = email;
+        this.setAge(birthday);
+      }
+
+      setAge(birthday) {
+        const today = new Date();
+        const age = getAge(today, birthday);
+        this.age = age;
+      }
+
+      getAge(today, birthday) {
+        // ..
+      }
+    }
+    ```
+
+  - No agregues espacios dentro de los paréntesis. eslint: [`space-in-parens`](https://eslint.org/docs/rules/space-in-parens)
+
+    ```javascript
+    // mal
+    function bar( foo ) {
+      return foo;
+    }
+
+    // bien
+    function bar(foo) {
+      return foo;
+    }
+
+    // mal
+    if ( foo ) {
+      console.log(foo);
+    }
+
+    // bien
+    if (foo) {
+      console.log(foo);
+    }
+    ```
+
+  - No agregues espacios dentro de los corchetes. eslint: [`array-bracket-spacing`](https://eslint.org/docs/rules/array-bracket-spacing)
+
+    ```javascript
+    // mal
+    const foo = [ 1, 2, 3 ];
+    console.log(foo[ 0 ]);
+
+    // bien
+    const foo = [1, 2, 3];
+    console.log(foo[0]);
+    ```
+
+  - Agrega espacios dentro de las llaves. eslint: [`object-curly-spacing`](https://eslint.org/docs/rules/object-curly-spacing)
+
+    ```javascript
+    // mal
+    const foo = {clark: 'kent'};
+
+    // bien
+    const foo = { clark: 'kent' };
+    ```
+
+  - Evita tener líneas de código de más de 100 caracteres (incluyendo espacios en blanco). Nota: según lo indicado en [Cadenas de Texto](#cadenas-de-texto), las cadenas de texto largas están exentas de esta regla y no deben dividirse. eslint: [`max-len`](https://eslint.org/docs/rules/max-len)
+
+    > ¿Por qué? Esto garantiza la legibilidad y la mantenibilidad.
+
+    ```javascript
+    // mal
+    const foo = jsonData && jsonData.foo && jsonData.foo.bar && jsonData.foo.bar.baz && jsonData.foo.bar.baz.quux && jsonData.foo.bar.baz.quux.xyzzy;
+
+    // mal
+    $.ajax({ method: 'POST', url: 'https://airbnb.com/', data: { name: 'John' } }).done(() => console.log('Congratulations!')).fail(() => console.log('You have failed this city.'));
+
+    // bien
+    const foo = jsonData
+      && jsonData.foo
+      && jsonData.foo.bar
+      && jsonData.foo.bar.baz
+      && jsonData.foo.bar.baz.quux
+      && jsonData.foo.bar.baz.quux.xyzzy;
+
+    // mejor
+    const foo = jsonData
+      ?.foo
+      ?.bar
+      ?.baz
+      ?.quux
+      ?.xyzzy;
+
+    // bien
+    $.ajax({
+      method: 'POST',
+      url: 'https://airbnb.com/',
+      data: { name: 'John' },
+    })
+      .done(() => console.log('Congratulations!'))
+      .fail(() => console.log('You have failed this city.'));
+    ```
+
+  - Exige un espaciado consistente dentro de un token de apertura de bloque y el siguiente token en la misma línea. Esta regla también exige un espaciado consistente dentro de un token de cierre de bloque y el token anterior en la misma línea. eslint: [`block-spacing`](https://eslint.org/docs/rules/block-spacing)
+
+    ```javascript
+    // mal
+    function foo() {return true;}
+    if (foo) { bar = 0;}
+
+    // bien
+    function foo() { return true; }
+    if (foo) { bar = 0; }
+    ```
+
+  - Evita los espacios antes de las comas y exige un espacio después de ellas. eslint: [`comma-spacing`](https://eslint.org/docs/rules/comma-spacing)
+
+    ```javascript
+    // mal
+    const foo = 1,bar = 2;
+    const arr = [1 , 2];
+
+    // bien
+    const foo = 1, bar = 2;
+    const arr = [1, 2];
+    ```
+
+  - Exige espaciado dentro de los corchetes de propiedades computadas. eslint: [`computed-property-spacing`](https://eslint.org/docs/rules/computed-property-spacing)
+
+    ```javascript
+    // mal
+    obj[foo ]
+    obj[ 'foo']
+    const x = {[ b ]: a}
+    obj[foo[ bar ]]
+
+    // bien
+    obj[foo]
+    obj['foo']
+    const x = { [b]: a }
+    obj[foo[bar]]
+    ```
+
+  - Evita los espacios entre las funciones y sus invocaciones. eslint: [`func-call-spacing`](https://eslint.org/docs/rules/func-call-spacing)
+
+    ```javascript
+    // mal
+    func ();
+
+    func
+    ();
+
+    // bien
+    func();
+    ```
+
+  - Exige espaciado entre las claves y los valores en las propiedades de objetos literales. eslint: [`key-spacing`](https://eslint.org/docs/rules/key-spacing)
+
+    ```javascript
+    // mal
+    const obj = { foo : 42 };
+    const obj2 = { foo:42 };
+
+    // bien
+    const obj = { foo: 42 };
+    ```
+
+  - Evita los espacios al final de las líneas. eslint: [`no-trailing-spaces`](https://eslint.org/docs/rules/no-trailing-spaces)
+
+  - Evita las líneas vacías múltiples, permite solo una nueva línea al final de los archivos y evita una nueva línea al inicio de los archivos. eslint: [`no-multiple-empty-lines`](https://eslint.org/docs/rules/no-multiple-empty-lines)
+
+    ```javascript
+    // mal - múltiples líneas vacías
+    const x = 1;
+
+
+    const y = 2;
+
+    // mal - 2 o más nuevas líneas al final del archivo
+    const x = 1;
+    const y = 2;
+
+
+    // mal - 1 o más nuevas líneas al inicio del archivo
+
+    const x = 1;
+    const y = 2;
+
+    // bien
+    const x = 1;
+    const y = 2;
+
     ```
 
 **[[⬆ regresar a la Tabla de Contenido]](#tabla-de-contenido)**
@@ -2592,19 +3080,19 @@ Otras Guías de Estilos
 
     - A continuación, un conjunto de enlaces hacia los estilos para las nuevas características de ES6:
 
-  1. [Notación Funciones de Flecha](#arrow-functions)
-  1. [Clases](#classes--constructors)
-  1. [Declaración abreviada para objeto](#es6-object-shorthand)
-  1. [Declaración de objeto concisa](#es6-object-concise)
-  1. [Propiedades computadas de objeto](#es6-computed-properties)
-  1. [Plantillas de texto](#es6-template-literals)
+  1. [Notación Funciones de Flecha](#notación-de-funciones-de-flecha)
+  1. [Clases](#clases-y-constructores)
+  1. [Declaración abreviada para objeto](#objetos)
+  1. [Declaración de objeto concisa](#objetos)
+  1. [Propiedades computadas de objeto](#objetos)
+  1. [Plantillas de texto](#cadenas-de-texto)
   1. [Destructuring](#destructuring)
-  1. [Parámetros por defecto](#es6-default-parameters)
-  1. [Rest](#es6-rest)
-  1. [Spreads de arreglos](#es6-array-spreads)
-  1. [Let y Const](#references)
+  1. [Parámetros por defecto](#funciones)
+  1. [Rest](#funciones)
+  1. [Spreads de arreglos](#arreglos)
+  1. [Let y Const](#referencias)
   1. [Iteradores y Generadores](#iteradores-y-generadores)
-  1. [Módulos](#modules)
+  1. [Módulos](#módulos)
 
     - No uses [las propuestas de TC39](https://github.com/tc39/proposals) puesto que aún no han llegado a la tercera etapa.
 
